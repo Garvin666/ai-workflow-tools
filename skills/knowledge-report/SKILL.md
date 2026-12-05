@@ -1,20 +1,20 @@
 ---
-name: knowledge-cram-report
-description: 把「一次任务真正学到的东西」抽出来、用自己的话讲一遍、渲染成带公式和自测题的 PDF，按**项目名**归档并排好下次复习日。触发词：恶补报告 / 知识点恶补 / 出恶补 / 把这次学到的东西写成 PDF / 学习报告 / 复习报告 / 知识点 PDF / 下次复习 / cram report / 收尾出学习产物。适用于 L2 任务收尾、或用户说「给这个任务出一份恶补报告」时；面向「把任务留痕里的经验讲成能复习、能归档、能排复习日的材料」这一场景。
+name: knowledge-report
+description: 把「一次任务真正学到的东西」抽出来、用自己的话讲一遍、渲染成带公式和自测题的 PDF，按**项目名**归档并排好下次复习日。触发词：知识报告 / 出知识报告 / 知识点报告 / 把这次学到的东西写成 PDF / 学习报告 / 复习报告 / 知识点 PDF / 下次复习 / report / 收尾出学习产物。适用于 L2 任务收尾、或用户说「给这个任务出一份知识报告」时；面向「把任务留痕里的经验讲成能复习、能归档、能排复习日的材料」这一场景。
 agent_created: true
 selfbuilt: true
-repo: https://github.com/Garvin666/ai-workflow-tools/blob/main/skills/knowledge-cram-report/SKILL.md
+repo: https://github.com/Garvin666/ai-workflow-tools/blob/main/skills/knowledge-report/SKILL.md
 version: 1.0.3
 ---
 
-# 知识点恶补 PDF 报告机制
+# 知识报告机制
 
-> **[自研技能]** 名称：`knowledge-cram-report` ｜ 用途：任务收尾时从既有留痕（`plan.yaml` / `trace.jsonl` / 交付物）现场抽取知识点 → 去重 → 按五段式通俗化 → 渲染成带公式与自测题的 PDF，并按**项目名分层归档**、附 FSRS 形状的复习调度与索引台账 ｜ 适用场景：任意 L2 任务收尾、或用户说「给这个任务出一份恶补报告 / 知识点 PDF」时；**不适用于**把会话原样转录（本机制铁律是「不转录，只抽取」） ｜ 仓库：https://github.com/Garvin666/ai-workflow-tools/blob/main/skills/knowledge-cram-report/SKILL.md
+> **[自研技能]** 名称：`knowledge-report` ｜ 用途：任务收尾时从既有留痕（`plan.yaml` / `trace.jsonl` / 交付物）现场抽取知识点 → 去重 → 按五段式通俗化 → 渲染成带公式与自测题的 PDF，并按**项目名分层归档**、附 FSRS 形状的复习调度与索引台账 ｜ 适用场景：任意 L2 任务收尾、或用户说「给这个任务出一份知识报告 / 知识点 PDF」时；**不适用于**把会话原样转录（本机制铁律是「不转录，只抽取」） ｜ 仓库：https://github.com/Garvin666/ai-workflow-tools/blob/main/skills/knowledge-report/SKILL.md
 
 ## 一句话定位
 
 > **每次任务收尾，把这次真正学到的东西抽出来、用自己的话讲一遍、渲染成一份带公式和自测题的 PDF，
-> 按项目名归档进 `恶补` 文件夹，并在索引里排好下次复习的日期。**
+> 按项目名归档进 `知识报告` 文件夹，并在索引里排好下次复习的日期。**
 
 它**不是会话记录器**。GitHub 上那个 15,388 星的 `claude-obsidian` 在自家 README 里写着
 *"This is **not an automatic transcript recorder**"*，甚至把 `save` 技能的职责规定成
@@ -26,7 +26,7 @@ version: 1.0.3
 
 1. **不转录，只抽取。** 入选判据两条，必须同时满足：**可迁移**（换个任务还用得上）+ **可解释**（能用一句自己的话讲清）。
    讲不清的**不写进正文**，而是归入「本次未消化」清单 —— 那份清单反而最该看。
-2. **数值只有一个源。** 复习间隔一律由 `cram_index.interval_days()` 产出。
+2. **数值只有一个源。** 复习间隔一律由 `report_index.interval_days()` 产出。
    报告正文、索引、配图、任何说明文档里出现的间隔数字，都必须来自它。
    > 为什么写成铁律：上一轮就是因为「四处各写各的」，同一份报告里正文写「第三次间隔 10 天」、
    > 答案里用同一公式算出 4 天 —— **整页自相矛盾却 8 条判据全过**（那 8 条里没有一条查数值自洽）。
@@ -45,15 +45,15 @@ version: 1.0.3
 ## 归档结构（按项目名分层）
 
 ```
-<归档根>\                              # 归档根＝任务所在工作空间的 恶补\（2026-10-12 起；下方结构以知识库工作区根 E:\ChatGPT\知识库\恶补 为完整示例，见文末「归档根」小节）
+<归档根>\                              # 归档根＝任务所在工作空间的 知识报告\（2026-10-12 起；下方结构以知识库工作区根 E:\ChatGPT\知识库\知识报告 为完整示例，见文末「归档根」小节）
 ├── 00-索引.md                         # 唯一去重事实源 + 复习调度台账（脚本维护，勿手改）
 ├── _assets\
-│   ├── 恶补模板.md                     # 报告骨架模板
-│   └── 恶补模板.tex                    # 版式导言区（pandoc --include-in-header）
+│   ├── 知识报告模板.md                     # 报告骨架模板
+│   └── 知识报告模板.tex                    # 版式导言区（pandoc --include-in-header）
 ├── <项目名>\
 │   └── <年-月>\
-│       ├── YYYY-MM-DD_<任务短名>_恶补报告.md     # 可编辑源
-│       ├── YYYY-MM-DD_<任务短名>_恶补报告.pdf    # 阅读载体
+│       ├── YYYY-MM-DD_<任务短名>_知识报告.md     # 可编辑源
+│       ├── YYYY-MM-DD_<任务短名>_知识报告.pdf    # 阅读载体
 │       └── <日期>_<任务短名>-fig1-*.png          # 配图（与报告同目录，**相对路径**引用）
 └── <另一个项目名>\...
 ```
@@ -72,12 +72,12 @@ version: 1.0.3
   ├─② 抽取：可迁移 + 可解释 两条判据，每条挂来源锚 + 掌握分级 + 一句话摘要
   ├─③ 去重：与 00-索引.md 比对 —— 全新 / 有增量 / 纯复习
   ├─④ 通俗化：五段式（定义 → 为什么 → 最小算例 → 常见误解 → 与已学连接）
-  ├─⑤ 渲染：cram_render.py（全本地 pandoc + xelatex）
-  ├─⑥ 归档：cram_index.py place 派生落点 → 写报告 → upsert 索引 → 算下次复习日
+  ├─⑤ 渲染：report_render.py（全本地 pandoc + xelatex）
+  ├─⑥ 归档：report_index.py place 派生落点 → 写报告 → upsert 索引 → 算下次复习日
   └─⑦ 校验：V1–V11 全过（FAIL=0）才算成；SKIP 逐条写明原因
 ```
 
-**触发**：① ai-workflow 阶段 6 收尾（主触发；v4.18.1 起**每个 L2 收尾都跑一遍抽取**，确无可迁移/可解释知识点时才不产出）；② 用户手动一句「给这个任务出一份恶补报告」。
+**触发**：① ai-workflow 阶段 6 收尾（主触发；v4.18.1 起**每个 L2 收尾都跑一遍抽取**，确无可迁移/可解释知识点时才不产出）；② 用户手动一句「给这个任务出一份知识报告」。
 **不触发**：L0 轻操作（改一行字、查个命令、问个概念）—— 生成报告反而是噪声。
 **L1 任务默认跳过**，可在 `plan.yaml` 里显式打开。
 
@@ -130,7 +130,7 @@ version: 1.0.3
 
 | # | 判据 | 口径要点 |
 | --- | --- | --- |
-| V1 | 命名合规 | `^\d{4}-\d{2}-\d{2}_.+_恶补报告\.pdf$` |
+| V1 | 命名合规 | `^\d{4}-\d{2}-\d{2}_.+_知识报告\.pdf$` |
 | V2 | 可解析且含中文 | 页数 ≥1、提取字符 ≥200、**不同汉字 ≥5** |
 | V3 | 公式源码零泄漏 | 检查 `\frac` / `$$` / `\section` / `\begin{` 等 —— **但源码代码块里故意引用的是教学内容**，按配额放行；超配额才 FAIL |
 | V4a | 凭据与隐私零命中 | `sk-` / `ghp_` / `PRIVATE KEY` / 身份证 / 手机号 / 邮箱，**任何场景都查** |
@@ -141,7 +141,7 @@ version: 1.0.3
 | V8 | 生成耗时 | **冷 ≤600 s / 热 ≤20 s 两档**；单次超热阈值时自动补测一次，两个数都留 |
 | **V9** | **复习间隔数值自洽** | 文中每处「S=… ⇒ N 天」都必须等于 `interval_days(S)` |
 | **V10** | **归档路径按项目分层** | 反推应然目录 `根/项目/年-月`，实际目录必须一致 |
-| **V11** | **结构完整性 + 台账自洽** | ① `cram_render` 查 md 有无**残缺/孤立的表格行**（替换没替换干净的「半张表」）；② `cram_index verify` 查每行 `S == 1.9^(出现次数-1)` 且 `下次复习 == 日期 + interval_days(S)` —— 专抓「把 S 当逐行推进的游标」的**行间串扰** |
+| **V11** | **结构完整性 + 台账自洽** | ① `report_render` 查 md 有无**残缺/孤立的表格行**（替换没替换干净的「半张表」）；② `report_index verify` 查每行 `S == 1.9^(出现次数-1)` 且 `下次复习 == 日期 + interval_days(S)` —— 专抓「把 S 当逐行推进的游标」的**行间串扰** |
 
 > **V3 / V4b 的共同道理**：判据报红时先问「**这个输入是这条判据该吃的吗**」。
 > 「讲解型产物引用了 LaTeX 示例」「报告在讲某条路径本身」都不是泄露 ——
@@ -149,8 +149,8 @@ version: 1.0.3
 
 ### 两条环境/契约坑（2026-10-07 实测，判据与工具自身的边界）
 
-1. ⭐ **`cram_env.py` 的检查项不覆盖 V2 的依赖** —— `cram_render.py` 的 V2（PDF 可解析）硬依赖
-   `pymupdf`（`fitz`），而 `cram_env.py` **不查它** ⇒ 环境自检报「全 OK」但渲染崩在判据层
+1. ⭐ **`report_env.py` 的检查项不覆盖 V2 的依赖** —— `report_render.py` 的 V2（PDF 可解析）硬依赖
+   `pymupdf`（`fitz`），而 `report_env.py` **不查它** ⇒ 环境自检报「全 OK」但渲染崩在判据层
    （`ModuleNotFoundError`；PDF 已落盘、判据一条未跑）。**装 `pymupdf` 即可**。
    ⇒ 一般教训：**判据脚本的环境前置可能比环境自检脚本更全**，两者不是同一份清单。
 2. ⭐ **本机制在 `ai-workflow` 的 L2 计划里落地时，`交付物` 字段必须写单字符串、不能写 YAML 列表** ——
@@ -163,43 +163,43 @@ version: 1.0.3
 ## 脚本用法
 
 ```bash
-S=~/.workbuddy/skills/knowledge-cram-report/scripts          # 下文以 $S 代指
-# 根/索引路径按「任务所在工作空间」给：以下示例取知识库工作区任务（根＝E:/ChatGPT/知识库/恶补）；
-# 其它工作区一律把根/索引换成任务所在工作空间的 恶补/ 下（2026-10-12 起口径）
+S=~/.workbuddy/skills/knowledge-report/scripts          # 下文以 $S 代指
+# 根/索引路径按「任务所在工作空间」给：以下示例取知识库工作区任务（根＝E:/ChatGPT/知识库/知识报告）；
+# 其它工作区一律把根/索引换成任务所在工作空间的 知识报告/ 下（2026-10-12 起口径）
 
 # 0) 环境自检（缺依赖就明确报错，退出码 3，**不静默降级**）
-python $S/cram_env.py
+python $S/report_env.py
 
 # 1) 派生归档落点（唯一口径源）
-python $S/cram_index.py place --root "E:/ChatGPT/知识库/恶补" \
-    --project 工作流 --date 2026-10-07 --task 实施-知识点恶补报告机制
+python $S/report_index.py place --root "E:/ChatGPT/知识库/知识报告" \
+    --project 工作流 --date 2026-10-07 --task 实施-知识报告报告机制
 
 # 2) 写报告（md 需先按模板写好在落点目录里）
 #    --index-before 给本轮写前的行数；首写默认 --expect-added 1，
 #    重渲染一份**已进台账**的报告（无新增行）时传 --expect-added 0，否则 V5 会误红。
-python $S/cram_render.py --src "<落点>/YYYY-MM-DD_<任务>_恶补报告.md" \
-    --out "<落点>/YYYY-MM-DD_<任务>_恶补报告.pdf" \
-    --index "E:/ChatGPT/知识库/恶补/00-索引.md" --index-before <本轮写前的行数> \
+python $S/report_render.py --src "<落点>/YYYY-MM-DD_<任务>_知识报告.md" \
+    --out "<落点>/YYYY-MM-DD_<任务>_知识报告.pdf" \
+    --index "E:/ChatGPT/知识库/知识报告/00-索引.md" --index-before <本轮写前的行数> \
     --expect-added 1 \
-    --dest-root "E:/ChatGPT/知识库/恶补" --project 工作流 \
-    --template "E:/ChatGPT/知识库/恶补/_assets/恶补模板.tex" \
+    --dest-root "E:/ChatGPT/知识库/知识报告" --project 工作流 \
+    --template "E:/ChatGPT/知识库/知识报告/_assets/知识报告模板.tex" \
     --evidence "<任务目录>/证据"
 
 # 3) 写索引（三态判定；同一 report_id 重跑幂等，不重复计数）
-python $S/cram_index.py upsert --index "E:/ChatGPT/知识库/恶补/00-索引.md" \
-    --project 工作流 --date 2026-10-07 --task 实施-知识点恶补报告机制 \
+python $S/report_index.py upsert --index "E:/ChatGPT/知识库/知识报告/00-索引.md" \
+    --project 工作流 --date 2026-10-07 --task 实施-知识报告报告机制 \
     --items "<任务目录>/tmp/items.json"
 
 # 4) 今天该复习什么
-python $S/cram_index.py due --index "E:/ChatGPT/知识库/恶补/00-索引.md"
+python $S/report_index.py due --index "E:/ChatGPT/知识库/知识报告/00-索引.md"
 
 # 5) 台账自洽校验（V11 血缘）：S 须由出现次数递推、下次复习须由 S 派生
 #    报红即「行间串扰」——某几行继承了不该属于它的递进 S（迁移/手写台账最容易犯）
-python $S/cram_index.py verify --index "E:/ChatGPT/知识库/恶补/00-索引.md"
+python $S/report_index.py verify --index "E:/ChatGPT/知识库/知识报告/00-索引.md"
 
 # 6) 判据自测（阴性 + 阳性对照；改判据后必跑）
-python $S/cram_render.py --selftest
-python $S/cram_index.py selftest
+python $S/report_render.py --selftest
+python $S/report_index.py selftest
 ```
 
 `items.json` 形态：
@@ -235,9 +235,9 @@ python $S/cram_index.py selftest
 | 触发 | 靠流程纪律，**不是宿主强制**（`skillOverrides` 管的是技能可见性，管不了触发时机）。漏了说一声即可 |
 | V3 的配额放行 | 配额按**源码代码块**统计，无法区分「同一 token 既在代码块里、又泄漏在正文」。属**已知的粗粒度**，不是精确判定 |
 | V9 的形态识别 | 只认「`S=…` 与「间隔 … 天」出现在同一小句」的写法。写法太自由会落到 SKIP（未检测，不是通过） |
-| 台账被手改 / 迁移过 | **必须跑一次 `cram_index verify`**。台账里若某行继承了不属于它的递进 S（如把 S 当成逐行推进的游标），各判据都不会红，只会让复习调度整体偏晚 —— 这类错只有 `verify` 抓得到 |
+| 台账被手改 / 迁移过 | **必须跑一次 `report_index verify`**。台账里若某行继承了不属于它的递进 S（如把 S 当成逐行推进的游标），各判据都不会红，只会让复习调度整体偏晚 —— 这类错只有 `verify` 抓得到 |
 | 报告目录 | 由 `_render` 与 `REPORT_COLS` **同列数**生成；列数一旦不一致，`parse_index` 读不回来 ⇒ 「报告总数」恒为 1、每次 upsert 丢掉上一份报告行（曾实测）。改 `REPORT_COLS` 时须同步改 `_render`，`selftest` 的 ST14 往返夹具会挡住 |
-| 环境依赖 | pandoc + MiKTeX **不在版本控制里**，换机器会断；故每次生成前先跑 `cram_env.py`，缺了就明确报错 |
+| 环境依赖 | pandoc + MiKTeX **不在版本控制里**，换机器会断；故每次生成前先跑 `report_env.py`，缺了就明确报错 |
 | 「通俗」 | 无机器判据。可用 ai-workflow 的 `humanize_scan.py` 做机器档筛查，但语义档只能人审，且它不是 AI 检测器 |
 | 公式可选中复制 | 不同 PDF 阅读器对 LaTeX 生成的字形支持不一，**不保证**整段公式可选中复制 |
-| 归档根 | **任务所在工作空间的 `恶补\<项目名>\<年-月>\`（2026-10-12 用户指令起；知识库工作区任务＝`E:/ChatGPT/知识库/恶补/`）**。沿革：`Desktop\恶补`（越界写）→ `E:/ChatGPT/知识库/恶补/`（2026-10-07 迁入工作区、消除逐次授权）→ `E:/ChatGPT/知识库/恶补/`（2026-10-08 随知识库建立整体迁入，46 文件逐字节对账一致）→ **本地化（2026-10-12：内容产物一律留在任务所在工作空间内）**：报告落任务所在工作空间的 `恶补\`；`E:/ChatGPT/知识库/恶补/` 收窄为「知识库工作区自身的恶补根 ＋ 此前历史存量库」，非知识库工作区的新报告不再跨区写入。命令一律显式传 `--root`／`--dest-root`／`--index` 指向目标归档根 |
+| 归档根 | **任务所在工作空间的 `知识报告\<项目名>\<年-月>\`（2026-10-12 用户指令起；知识库工作区任务＝`E:/ChatGPT/知识库/知识报告/`）**。沿革：`Desktop\知识报告`（越界写）→ `E:/ChatGPT/知识库/知识报告/`（2026-10-07 迁入工作区、消除逐次授权）→ `E:/ChatGPT/知识库/知识报告/`（2026-10-08 随知识库建立整体迁入，46 文件逐字节对账一致）→ **本地化（2026-10-12：内容产物一律留在任务所在工作空间内）**：报告落任务所在工作空间的 `知识报告\`；`E:/ChatGPT/知识库/知识报告/` 收窄为「知识库工作区自身的知识报告根 ＋ 此前历史存量库」，非知识库工作区的新报告不再跨区写入。命令一律显式传 `--root`／`--dest-root`／`--index` 指向目标归档根 |

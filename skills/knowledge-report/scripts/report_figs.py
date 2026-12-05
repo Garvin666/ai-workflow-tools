@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""[自研工具] knowledge-cram-report / cram_figs.py
+"""[自研工具] knowledge-report / report_figs.py
 
-- 名称：knowledge-cram-report / 配图生成
-- 用途：生成恶补报告的两张标准配图 —— ① 遗忘曲线与间隔增长 ② 机制流程
-- 适用场景：报告需要配图时；间隔序列**取自 cram_index.schedule_table**，与判据 V9 同源
+- 名称：knowledge-report / 配图生成
+- 用途：生成知识报告的两张标准配图 —— ① 遗忘曲线与间隔增长 ② 机制流程
+- 适用场景：报告需要配图时；间隔序列**取自 report_index.schedule_table**，与判据 V9 同源
 - 仓库链接：https://github.com/Garvin666/ai-workflow-tools
 
 ⚠️ 为什么配图不能手画数字：图上的「该复习了（N 天）」与柱子高度都是间隔数字。
@@ -22,7 +22,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cram_index import (FACTOR, TARGET_RECALL, interval_days,  # noqa: E402
+from report_index import (FACTOR, TARGET_RECALL, interval_days,  # noqa: E402
                         retention_at, schedule_table)
 
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei"]
@@ -94,7 +94,7 @@ def fig_flow(out: Path, judge_count: int) -> Path:
         ("③ 去重", "比对 00-索引.md\n全新/增量/复习", "#eef4fa"),
         ("④ 通俗化", "五段式\n定义→为何→算例\n→误解→连接", "#fdf6e3"),
         ("⑤ 渲染", "pandoc +\nxelatex\n(本地)", "#eaf3ee"),
-        ("⑥ 归档", "恶补\\项目\\年月\\\n+ 索引 + 复习日", "#eef4fa"),
+        ("⑥ 归档", "知识报告\\项目\\年月\\\n+ 索引 + 复习日", "#eef4fa"),
         ("⑦ 校验", f"V1–V{judge_count}\n{judge_count} 条判据", "#f3eefa"),
     ]
     x0, y0, w, h, gapw = 1.5, 12, 12.4, 12, 1.5
@@ -110,7 +110,7 @@ def fig_flow(out: Path, judge_count: int) -> Path:
             ax.annotate("", xy=(x + w + gapw - 0.25, y0 + h / 2),
                         xytext=(x + w + 0.25, y0 + h / 2),
                         arrowprops=dict(arrowstyle="-|>", color="#7f8c9b", lw=1.3), zorder=1)
-    ax.text(1.5, 29.5, "知识点恶补 PDF 报告机制 · 七步流程", fontsize=12.5,
+    ax.text(1.5, 29.5, "知识报告机制 · 七步流程", fontsize=12.5,
             color=INK, weight="bold")
     ax.text(1.5, 26.2, "全程本地：不上传任何内容到在线转换服务　｜　归档按项目名分层",
             fontsize=9, color="#5c6b7a")
@@ -123,7 +123,7 @@ def fig_flow(out: Path, judge_count: int) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="生成恶补报告标准配图（间隔数据取自 cram_index）")
+    ap = argparse.ArgumentParser(description="生成知识报告标准配图（间隔数据取自 report_index）")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--prefix", required=True, help="文件名前缀，如 2026-10-07_某任务")
     ap.add_argument("--judge-count", type=int, default=10, help="流程图上写的判据条数")

@@ -53,12 +53,12 @@ EXCLUDE_REL_PREFIX = [
 # 笔记类区（frontmatter 缺失字段的判定范围）
 NOTE_ZONES = ["00-索引", "10-领域", "90-模板", "99-归档"]
 # 核心区（命名/其他检测范围）
-CORE_ZONES = ["00-索引", "10-领域", "20-剪藏", "30-产出", "90-模板", "99-归档", "恶补"]
+CORE_ZONES = ["00-索引", "10-领域", "20-剪藏", "30-产出", "90-模板", "99-归档", "知识报告"]
 
 # 死链检测文件范围
 LINKCHECK_FILES = [
     os.path.join("00-索引", "索引.md"),
-    os.path.join("恶补", "00-索引.md"),
+    os.path.join("知识报告", "00-索引.md"),
     "README.md",
 ]
 LINKCHECK_ZONE_DIRS = ["10-领域"]
@@ -323,7 +323,7 @@ def detect_all(files: list, dirs: list, probe_roots: list) -> dict:
             continue
         zone = top_zone(rel)
         sub = os.sep.join(rel.split(os.sep)[:2]) if len(rel.split(os.sep)) > 1 else zone
-        key = sub if zone in ("10-领域", "30-产出", "恶补") else zone
+        key = sub if zone in ("10-领域", "30-产出", "知识报告") else zone
         if zone in NOTE_ZONES:
             fm_stats[key]["total"] += 1
         try:

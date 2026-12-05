@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""[自研工具] knowledge-cram-report / cram_env.py
+"""[自研工具] knowledge-report / report_env.py
 
-- 名称：knowledge-cram-report（知识点恶补 PDF 报告机制）
+- 名称：knowledge-report（知识报告机制）
 - 用途：环境自检——核验 pandoc、xelatex 与中文字体是否齐备
-- 适用场景：每次生成恶补报告之前的前置门禁；缺依赖时**明确报错**，不静默降级
+- 适用场景：每次生成知识报告之前的前置门禁；缺依赖时**明确报错**，不静默降级
 - 仓库链接：https://github.com/Garvin666/ai-workflow-tools
 
 为什么不静默降级：本机实测过 weasyprint「pip 装了、import 成功、一调用就炸」（缺 GTK 运行库）。
@@ -98,7 +98,7 @@ def probe() -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="恶补报告链路环境自检（pandoc + xelatex + 中文字体）")
+    ap = argparse.ArgumentParser(description="知识报告链路环境自检（pandoc + xelatex + 中文字体）")
     ap.add_argument("--json", action="store_true", help="输出 JSON（供脚本消费）")
     ap.add_argument("--quiet", action="store_true", help="仅在失败时输出")
     args = ap.parse_args(argv)
@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(r, ensure_ascii=False, indent=2))
     elif not args.quiet or not r["ok"]:
-        print("=== 恶补报告链路环境自检 ===")
+        print("=== 知识报告链路环境自检 ===")
         for key, label in (("pandoc", "pandoc"), ("xelatex", "xelatex")):
             t = r[key]
             if t["found"]:

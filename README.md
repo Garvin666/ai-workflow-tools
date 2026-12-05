@@ -57,7 +57,7 @@ ai-workflow 自研工具与技能的**公开留痕仓库**（源码同步 + 版�
 
 | 技能 | 用途 |
 | --- | --- |
-| skills/knowledge-cram-report/ | 知识点恶补 PDF 报告机制：L2 任务收尾把「可迁移 + 可解释」的知识点抽出来 → 去重 → 按五段式通俗化 → 渲染带公式与自测题的 PDF → **按项目名分层归档**，附 FSRS 形状复习调度与索引台账。自带机器判据 V1–V11（`--selftest` 阴阳对照） |
+| skills/knowledge-report/ | 知识报告机制：L2 任务收尾把「可迁移 + 可解释」的知识点抽出来 → 去重 → 按五段式通俗化 → 渲染带公式与自测题的 PDF → **按项目名分层归档**，附 FSRS 形状复习调度与索引台账。自带机器判据 V1–V11（`--selftest` 阴阳对照） |
 
 **⑥ 每日运维（量化平台沉淀）**
 
@@ -119,7 +119,7 @@ ai-workflow-tools/
 ├── README.md
 ├── scripts/          # 自研脚本（头部均有 [自研工具] 标注）
 ├── skills/           # 独立自研技能（完整技能包：SKILL.md + scripts/ + references/ + assets/）
-│   └── knowledge-cram-report/
+│   └── knowledge-report/
 ├── tasks/            # 自研任务的留痕与证据（判据、口径修复等）
 └── tools/            # 多文件自研工具（完整可运行包，非单文件脚本）
     └── total-agent/  # 多步骤任务总代理：编排 / 边界 / 恢复 / 人工门 / 结构化结果

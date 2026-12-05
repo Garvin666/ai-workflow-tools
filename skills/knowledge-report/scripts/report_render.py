@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""[自研工具] knowledge-cram-report / cram_render.py
+"""[自研工具] knowledge-report / report_render.py
 
-- 名称：knowledge-cram-report（知识点恶补 PDF 报告机制）
-- 用途：把恶补报告 Markdown 渲染成 PDF（pandoc + XeLaTeX，全程本地），并对产物跑 V1–V9 机器判据
-- 适用场景：恶补报告生成后、交付前的机器验收；也用于改版式后回归
+- 名称：knowledge-report（知识报告机制）
+- 用途：把知识报告 Markdown 渲染成 PDF（pandoc + XeLaTeX，全程本地），并对产物跑 V1–V9 机器判据
+- 适用场景：知识报告生成后、交付前的机器验收；也用于改版式后回归
 - 仓库链接：https://github.com/Garvin666/ai-workflow-tools
 
 判据口径的三处修补（上一轮实跑暴露，详见 修补说明-判据与口径缺陷.md）：
@@ -16,7 +16,7 @@
 - **V5 要 before 基线**（原版只验「含本次日期」，恒真 ⇒ 等价于没验）。
 - **V9 新增：复习间隔数值自洽** —— 原 8 条判据没有任何一条查数值矛盾，
   于是「正文说 3.6 → 10 天、答案说 3.6 → 4 天」这种东西能整页通过。
-  V9 从 `cram_index.interval_days` 取唯一口径（**不重算公式**）。
+  V9 从 `report_index.interval_days` 取唯一口径（**不重算公式**）。
 """
 from __future__ import annotations
 
@@ -30,8 +30,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cram_env import probe as env_probe  # noqa: E402
-from cram_index import interval_days, place  # noqa: E402  ⭐ 唯一口径源，绝不在此重写公式/路径
+from report_env import probe as env_probe  # noqa: E402
+from report_index import interval_days, place  # noqa: E402  ⭐ 唯一口径源，绝不在此重写公式/路径
 
 # ---- 版式单源（渲染与模板共用；改这里即改全部）----
 LAYOUT = {
@@ -43,7 +43,7 @@ LAYOUT = {
     "linestretch": "1.35",
     "colorlinks": "true",
 }
-NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_.+_恶补报告\.pdf$")
+NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_.+_知识报告\.pdf$")
 CRED = {
     "OpenAI Key": r"sk-[A-Za-z0-9]{20,}",
     "GitHub Token": r"ghp_[A-Za-z0-9]{20,}",
@@ -236,15 +236,15 @@ def v10_archive_path(pdf: Path, root: str | None, project: str | None) -> dict:
     """⭐ 新增判据（用户 2026-10-07 追加要求）：归档必须按**项目名**分层。
 
     真契约不只是「文件名对不对」（V1 管的是这个），还包括「**放没放对分区**」——
-    文件名合规但落在错的目录里，V1 一样给过。本判据用 `cram_index.place()` 反推应然路径。
+    文件名合规但落在错的目录里，V1 一样给过。本判据用 `report_index.place()` 反推应然路径。
     """
     if not root or not project:
         return {"判据": "V10 归档路径按项目分层", "结论": "SKIP",
                 "证据": "未提供 --dest-root/--project ⇒ **未检测**（不是通过）"}
-    m = re.match(r"^(\d{4}-\d{2}-\d{2})_(.+)_恶补报告\.pdf$", pdf.name)
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})_(.+)_知识报告\.pdf$", pdf.name)
     if not m:
         return {"判据": "V10 归档路径按项目分层", "结论": "FAIL",
-                "证据": f"文件名不符合 <日期>_<任务短名>_恶补报告.pdf：{pdf.name}"}
+                "证据": f"文件名不符合 <日期>_<任务短名>_知识报告.pdf：{pdf.name}"}
     on, task = m.group(1), m.group(2)
     want = place(root, project, on, task)["目录"]
     ok = pdf.parent.resolve() == Path(want).resolve()
@@ -347,13 +347,13 @@ def selftest() -> int:
         if not ok:
             fails.append(name)
 
-    good = ("知识点恶补报告\n\n### 1. 甲\n正文。\n\n> 来源：某任务 ｜ 分级：C\n\n"
+    good = ("知识报告报告\n\n### 1. 甲\n正文。\n\n> 来源：某任务 ｜ 分级：C\n\n"
             "第 1 题：问题一\n第 2 题：问题二\n第 3 题：问题三\n\n答案\n\n"
             "第 1 题：答一\n第 2 题：答二\n第 3 题：答三\n")
     good_long = good * 3
 
     # ---------- V1 ----------
-    expect(v1_name(Path("2026-10-07_某某任务_恶补报告.pdf"))["结论"], "PASS", "PC V1 合规命名")
+    expect(v1_name(Path("2026-10-07_某某任务_知识报告.pdf"))["结论"], "PASS", "PC V1 合规命名")
     expect(v1_name(Path("报告.pdf"))["结论"], "FAIL", "NC V1 不合规命名")
 
     # ---------- V2 ----------
@@ -436,12 +436,12 @@ def selftest() -> int:
 
     # ---------- V10 归档路径按项目分层 ----------
     root = r"C:\root"
-    ok_pdf = Path(root) / "工作流" / "2026-10" / "2026-10-07_某任务_恶补报告.pdf"
+    ok_pdf = Path(root) / "工作流" / "2026-10" / "2026-10-07_某任务_知识报告.pdf"
     expect(v10_archive_path(ok_pdf, root, "工作流")["结论"], "PASS", "PC12 归档落在 项目/年-月")
-    flat = Path(root) / "2026-10" / "2026-10-07_某任务_恶补报告.pdf"
+    flat = Path(root) / "2026-10" / "2026-10-07_某任务_知识报告.pdf"
     expect(v10_archive_path(flat, root, "工作流")["结论"], "FAIL",
            "NC14 平铺未按项目分层（旧结构）要报红")
-    other = Path(root) / "另一个项目" / "2026-10" / "2026-10-07_某任务_恶补报告.pdf"
+    other = Path(root) / "另一个项目" / "2026-10" / "2026-10-07_某任务_知识报告.pdf"
     expect(v10_archive_path(other, root, "工作流")["结论"], "FAIL",
            "NC15 落在别的项目分区要报红")
     dirty = Path(root) / "工作流" / "2026-10" / "某任务.pdf"
@@ -471,7 +471,7 @@ def selftest() -> int:
 # CLI
 # =====================================================================
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="恶补报告渲染 + V1–V11 机器判据")
+    ap = argparse.ArgumentParser(description="知识报告渲染 + V1–V11 机器判据")
     ap.add_argument("--src", help="报告 Markdown")
     ap.add_argument("--out", help="目标 PDF")
     ap.add_argument("--index", help="索引文件（V5 用）")
@@ -481,7 +481,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--expect-items", type=int, default=None, help="知识点条数（V6）；缺省由 md 的 ### N. 标题数推得")
     ap.add_argument("--external", action="store_true", help="目的地为工作区外或对外可见 ⇒ V4b 参与判定")
     ap.add_argument("--dest-root", default=None,
-                    help="归档根（V10 用），如 E:/ChatGPT/知识库/恶补")
+                    help="归档根（V10 用），如 E:/ChatGPT/知识库/知识报告")
     ap.add_argument("--project", default=None,
                     help="项目名（V10 用；归档按项目名分层）")
     ap.add_argument("--template", default=None, help="额外导言区 .tex（--include-in-header）")
@@ -505,7 +505,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"missing_tools": env["missing_tools"],
                           "missing_required_fonts": env["missing_required_fonts"]},
                          ensure_ascii=False), file=sys.stderr)
-        print("请先运行：python cram_env.py", file=sys.stderr)
+        print("请先运行：python report_env.py", file=sys.stderr)
         return 3
 
     render_info = {"skipped": True}

@@ -191,7 +191,7 @@ def cmd_selftest(a):
         p_warn = w("warn.txt", "归档在 " + DRIVE_E + "ChatGPT\\somewhere\\data 下\n")
         p_mask = w("masked.txt", "归档在 " + HOME_PREFIX + "\\" + U + "\\Desktop\\thing 下\n"
                                  "也写过 " + HOME_PREFIX + "\\username\\x 与 " + HOME_PREFIX + "\\%USERNAME%\\y\n")
-        p_rel = w("rel.txt", "路径写成 恶补/工作流/2026-10/x.pdf 与 ./tmp/out.txt 与 /usr/local/bin\n"
+        p_rel = w("rel.txt", "路径写成 知识报告/工作流/2026-10/x.pdf 与 ./tmp/out.txt 与 /usr/local/bin\n"
                              "还有网址 https://example.com/Users/foo/bar 与 s3://bucket/key\n")
         p_clean = w("clean.txt", "这里什么都没有，只有普通中文与 code 片段。\n")
 
