@@ -73,23 +73,23 @@ GROUPS = [
     {
         "name": "CODE_EXT",
         "policy": "eq",
-        "members": ["scripts/checks_core.py", "scripts/push_router.py"],
+        "members": ["scripts/aiwf/contracts/specs.py", "scripts/push_router.py"],
         "why": "「什么算代码文件」在自检与分流推送的两侧必须是同一套判据。"
-               "登记处取 checks_core.py（**定义处**）而非 checks.py —— 后者自 v4.4.2 起"
+               "登记处取 aiwf/contracts/specs.py（**定义处**，v5.0.0 自 checks_core 下沉）而非 checks.py —— 后者自 v4.4.2 起"
                "只以 `from checks_core import *` 转出，星号导入在 AST 里不产生 Assign 节点，"
                "本守卫按 AST 取数会恒报『找不到模块级常量』（2026-09-22 修复）",
     },
     {
         "name": "REF_PATTERN",
         "policy": "eq",
-        "members": ["scripts/archive_tasks.py", "scripts/checks_core.py"],
+        "members": ["scripts/archive_tasks.py", "scripts/aiwf/contracts/specs.py"],
         "why": "「文档引用完整性」是扁平检查（反引号写裸文件名即命中），归档门禁与自检必须同形。"
                "登记处取 checks_core.py（定义处），理由同 CODE_EXT",
     },
     {
         "name": "SELFTOOL_KEYS",
         "policy": "eq",
-        "members": ["scripts/checks_core.py", "scripts/verify_push.py"],
+        "members": ["scripts/aiwf/contracts/specs.py", "scripts/verify_push.py"],
         "why": "自研标注四项必填在自检与独立验收两侧须同源；此处只校验取值一致，"
                "**不引入共享依赖**，verify_push.py 的独立性不受影响。"
                "登记处取 checks_core.py（定义处），理由同 CODE_EXT",
@@ -214,7 +214,7 @@ NEGATIVE = [
      "RETRY_DELAYS", {("scripts/ai_call.py", "RETRY_DELAYS"): repr([1, 2, 3]),
                       ("scripts/http_fetch.py", "RETRY_DELAYS"): repr([2, 4, 8])}),
     ("把 verify_push 的 SELFTOOL_KEYS 少一项",
-     "SELFTOOL_KEYS", {("scripts/checks_core.py", "SELFTOOL_KEYS"): repr(["名称", "用途", "适用场景", "仓库链接"]),
+     "SELFTOOL_KEYS", {("scripts/aiwf/contracts/specs.py", "SELFTOOL_KEYS"): repr(["名称", "用途", "适用场景", "仓库链接"]),
                        ("scripts/verify_push.py", "SELFTOOL_KEYS"): repr(["名称", "用途"])}),
     ("把 verify_push 的 TEXT_EXT 扩到超出 publish_tools（打破子集）",
      "TEXT_EXT", {("scripts/publish_tools.py", "TEXT_EXT"): repr([".py", ".md"]),
