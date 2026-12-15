@@ -59,6 +59,12 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+# 同一物理量单一实现（v4.53.0 / P2-4）：softmax 与 thinking_model 同源，实现收口在 domain 层。
+from aiwf.domain.numeric import softmax as _softmax  # noqa: E402
+
 TEMPLATES_PATH = HERE / "judges.json"
 KIND = "homework_judge"
 
@@ -108,14 +114,6 @@ def mode_keys():
 # ---------------------------------------------------------------------------
 # 聚合内核
 # ---------------------------------------------------------------------------
-def _softmax(scores, tau):
-    """数值稳定化的 softmax（减 max 不改变结果，只防溢出）。"""
-    m = max(scores.values())
-    exps = {k: math.exp((v - m) / tau) for k, v in scores.items()}
-    total = sum(exps.values()) or 1.0
-    return {k: v / total for k, v in exps.items()}
-
-
 def _combine(probs, delta):
     """top2 差 < delta → 'A+B'（与 scripts/laya_client.py 的 _combine 同规则，契约 §1）。"""
     items = sorted(probs.items(), key=lambda kv: -kv[1])
