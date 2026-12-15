@@ -89,6 +89,9 @@ from checks_core import (  # noqa: E402
     THINKING_PROVENANCE,
 )
 
+# 同一物理量单一实现（v4.53.0 / P2-4）：softmax 与 homework_model 同源，实现收口在 domain 层。
+from aiwf.domain.numeric import softmax as _softmax  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # 模型参数（**先验，未拟合** —— 唯一实现地，手册与 judges.json 均不复制其数值）
 # ---------------------------------------------------------------------------
@@ -144,14 +147,6 @@ def route_hint_of(verdict):
 # ---------------------------------------------------------------------------
 # 聚合内核
 # ---------------------------------------------------------------------------
-def _softmax(scores, tau):
-    """数值稳定化的 softmax（减 max 不改变结果，只防溢出）。"""
-    m = max(scores.values())
-    exps = {k: math.exp((v - m) / tau) for k, v in scores.items()}
-    total = sum(exps.values()) or 1.0
-    return {k: v / total for k, v in exps.items()}
-
-
 def normalised_distance(dims, anchor, keys):
     """归一化欧氏距离（除以 √k，落在 [0,1]）—— 模型的"离原型的远近"。"""
     return math.sqrt(sum((dims[k] - anchor[k]) ** 2 for k in keys)) / math.sqrt(len(keys))
