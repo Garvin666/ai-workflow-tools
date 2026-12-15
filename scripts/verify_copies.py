@@ -217,6 +217,50 @@ def selftest() -> int:
         want = str(ws / ".claude" / "skills" / "ai-workflow").replace("\\", "/").lower()
         chk("S10 追加根展开到 <root>/.claude/skills/<name>", want in got, f"未命中：{want}")
 
+        # S11 固定样本（v4.53.0 / P2-4）：独立白名单 ↔ 分发器 collect 的同一份样本对照。
+        #     仍不共享实现 —— 只在 selftest 里按文件路径延迟加载 sync_copies 做键集/哈希对照；
+        #     样本覆盖：顶层白名单 4 个 + 三棵树（含嵌套）+ 树内应跳过项 + 白名单外顶层与目录。
+        fx = t / "fixed_sample"
+        keep = [
+            "SKILL.md", "README.md", "Ledger.md", ".gitignore",
+            "references/a.md", "references/sub/b.md",
+            "scripts/a.py", "scripts/nested/c.py",
+            "assets/contracts/x.json",
+        ]
+        drop = [
+            "references/tmp/old.md", "scripts/__pycache__/a.pyc",
+            "scripts/x.py.bak-20260101-0000", "tasks/own.yaml",
+            "tmp/scratch.txt", "_archive/old.md", "extra_top.txt",
+        ]
+        for rel in keep + drop:
+            p = fx / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(rel + "\n", encoding="utf-8")
+        want_keys = set(keep)
+        got_keys = set(walk(fx))
+        chk("S11a 固定样本：白名单键集与期望一致（含嵌套、排除树内跳过项）",
+            got_keys == want_keys, f"差异：{sorted(got_keys ^ want_keys)}")
+        try:
+            import importlib.util
+            sp = Path(__file__).resolve().parent / "sync_copies.py"
+            spec = importlib.util.spec_from_file_location("_aiwf_sync_for_selftest", sp)
+            if spec is None or spec.loader is None:
+                raise ImportError(f"无法定位 {sp}")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            sync_map = mod.collect(fx)
+        except Exception as e:  # noqa: BLE001 —— 缺分发器即 FAIL（不能静默跳过对照）
+            chk("S11b 固定样本：与分发器 collect 键集一致", False,
+                f"无法加载 sync_copies.py：{e}")
+        else:
+            sync_keys = set(sync_map)
+            chk("S11b 固定样本：与分发器 collect 键集一致",
+                sync_keys == got_keys == want_keys,
+                f"verify={sorted(got_keys)} sync={sorted(sync_keys)}")
+            chk("S11c 固定样本：两套独立 sha256 实现逐文件一致",
+                all(sha256f(fx / k) == mod.sha(sync_map[k]) for k in sync_keys & got_keys),
+                "哈希不一致")
+
     bad = [c for c in cases if not c[1]]
     for name, okk, detail in cases:
         print(f"  [{'OK' if okk else 'FAIL'}] {name}" + (f" — {detail}" if not okk else ""))
