@@ -22,10 +22,12 @@
 
 范围口径与 `checks.py` 同源（技能库卫生第 4 条）
 ---------------------------------------------------
-授权范围判定的三个来源（工作区根 / 基础设施例外 / 越界授权）在 `checks.py` 里有唯一定义。
-本工具**按文件路径加载 `checks.py` 复用其常量**，而不是抄一份 —— 抄一份就是新增一处
-"同一物理量的判据出现两处"。**加载失败 → 拒绝（rc=3），不退回自带副本**：退回等于
-默默改用第二套口径，而这种"看起来在工作、实则用错规则"的失败最难发现（fail-closed）。
+授权范围判定的三个来源（工作区根 / 基础设施例外 / 越界授权）的常量唯一定义在
+`scripts/aiwf/domain/scope.py`（**零外部依赖**小模块，v4.53.0 / P2-2 起）；`checks_core.py` /
+`checks.py` 继续导出旧名 `INFRA_EXCEPTIONS` / `SCOPE_AUTH_KEY`。本工具**按文件路径直接加载
+该常量模块**（此前加载整个 `checks.py` CLI，会连带 pulls 全部校验模块）—— 而不是抄一份。
+**加载失败 → 拒绝（rc=3），不退回自带副本**：退回等于默默改用第二套口径，而这种
+"看起来在工作、实则用错规则"的失败最难发现（fail-closed）。
 
 用法
 ----
@@ -82,23 +84,30 @@ class FailClosed(Exception):
     """无法判定 → 拒绝。**绝不**退回"默认放行"。"""
 
 
-def load_scope_rules(checks_path: Path | None = None):
-    """按文件路径加载同目录 `checks.py`，取回范围口径常量。失败 → FailClosed。
+#: 范围常量的唯一事实源（相对本脚本目录；零外部依赖，不会拉起 checks CLI 的导入面）。
+SCOPE_RULES_REL = "aiwf/domain/scope.py"
 
-    `checks_path` 仅供 `--selftest` 注入（验证"口径源不可用时确实拒绝"），生产路径传 None。
+
+def load_scope_rules(rules_path: Path | None = None):
+    """按文件路径加载 `aiwf/domain/scope.py`，取回范围口径常量。失败 → FailClosed。
+
+    v4.53.0 / P2-2：此前为取 `INFRA_EXCEPTIONS` 动态加载**整个 `checks.py` CLI**；
+    现只加载无外部依赖的常量小模块（`gate.py:86-103` 报告的加载面问题）。
+    `rules_path` 仅供 `--selftest` 注入（验证"口径源不可用时确实拒绝"），生产路径传 None。
+    `checks_core` / `checks.py` 仍导出旧名，调用面不变。
     """
-    p = checks_path or (Path(__file__).resolve().parent / "checks.py")
+    p = rules_path or (Path(__file__).resolve().parent / SCOPE_RULES_REL)
     if not p.exists():
-        raise FailClosed("找不到 checks.py（范围口径的唯一事实源）：%s" % p)
+        raise FailClosed("找不到 aiwf/domain/scope.py（范围口径的唯一事实源）：%s" % p)
     try:
-        spec = importlib.util.spec_from_file_location("aiwf_checks_for_gate", p)
+        spec = importlib.util.spec_from_file_location("aiwf_scope_rules_for_gate", p)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
     except Exception as e:  # noqa: BLE001 —— 任何加载失败都必须拒绝，不放行
-        raise FailClosed("加载 checks.py 失败：%s: %s" % (type(e).__name__, e))
+        raise FailClosed("加载 aiwf/domain/scope.py 失败：%s: %s" % (type(e).__name__, e))
     infra = getattr(mod, "INFRA_EXCEPTIONS", None)
     if not infra:
-        raise FailClosed("checks.py 未提供 INFRA_EXCEPTIONS —— 口径缺失即拒绝（不猜）")
+        raise FailClosed("aiwf/domain/scope.py 未提供 INFRA_EXCEPTIONS —— 口径缺失即拒绝（不猜）")
     return {"infra": tuple(infra), "auth_key": getattr(mod, "SCOPE_AUTH_KEY", "越界授权"),
             "source": str(p)}
 
@@ -303,7 +312,7 @@ def cmd_selftest() -> int:
     # 只测"正常情况下能加载"是没有意义的（那是恒真的）。
     print("  -- fail-closed 对照：口径源不可用时必须拒绝，不得放行 --")
     try:
-        load_scope_rules(Path(__file__).resolve().parent / "_不存在的_checks.py")
+        load_scope_rules(Path(__file__).resolve().parent / "_不存在的_scope.py")
         print("  [XX ] 口径源缺失时未拒绝 —— fail-closed 失效")
         bad += 1
     except FailClosed as e:
