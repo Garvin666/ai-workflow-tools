@@ -46,7 +46,9 @@
 【取值单一源（三条，务必遵守）】
   1. 阈值（`THINKING_NUOL_BAND` / `VETO_HIT` / `THINKING_SAMPLE_BAND` / `THINKING_GOLD_MIN_ANNOTATED`）
      与枚举（`THINKING_VERDICTS` / `THINKING_DIST_KEYS` / `THINKING_AMEND_SIDES` …）**全部** import 自
-     `scripts/checks_core.py`，**本文件不复制其数值**（避免"同一物理量写两处"）。
+     `scripts/aiwf/contracts/specs.py`（判据常量单一事实源；`checks_core` 仍转出旧名），
+     **本文件不复制其数值**（避免"同一物理量写两处"）。该模块零外部依赖，工具仓副本随
+     `scripts/aiwf/contracts/specs.py` 一并发布即可独立运行。
   2. `dimensions` 键名 / `verdict`→`route_hint` 映射 取自 `scripts/judges.json` 的 `thinking_judge`。
   3. 锚点 `ANCHORS` 与温度 `TAU`**不在手册与 json 中复制**，唯一实现即本文件 —— 契约 §3.1 明文钉死。
 
@@ -73,8 +75,9 @@ TEMPLATES_PATH = HERE / "judges.json"
 GOLD_PATH = HERE.parent / "assets" / "thinking-gold.yaml"
 KIND = "thinking_judge"
 
-# 取值单一源：阈值与枚举一律取自 checks_core（**本文件不复写其数值**）
-from checks_core import (  # noqa: E402
+# 取值单一源：阈值与枚举一律取自 aiwf.contracts.specs（**本文件不复写其数值**）
+# v5.0.0：从 checks_core 改为 specs（单一事实源，零外部依赖 → 工具仓随发本模块即可独立运行）
+from aiwf.contracts.specs import (  # noqa: E402
     THINKING_VERDICTS,
     THINKING_DIST_KEYS,
     THINKING_VETO_AXES,
