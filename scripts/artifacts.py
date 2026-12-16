@@ -64,6 +64,11 @@ from aiwf.domain.artifacts import (  # noqa: F401 —— 实现已下沉 aiwf.do
     step_tokens,
 )
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 # ── selftest ────────────────────────────────────────────────────────────────
 def _selftest() -> int:
     total = bad = 0
