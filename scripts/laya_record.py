@@ -55,6 +55,11 @@ import sys
 import tempfile
 from datetime import datetime
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 # --- 口径单一源：judge → (B 侧承载取值的主字段, 是否可进一致率) -----------------
 #     thinking-judge 的 B 侧不产 verdict ⇒ 不可进一致率（契约 C16/D15）。
 JUDGE_B_FIELD = {
