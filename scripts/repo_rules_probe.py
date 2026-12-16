@@ -40,6 +40,11 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 API = "https://api.github.com"
 UA = "ai-workflow-repo-rules-probe/1.0"
 
