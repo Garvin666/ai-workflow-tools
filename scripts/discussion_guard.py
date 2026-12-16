@@ -29,6 +29,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 VERSION = "1.0.0"
 
 # 讨论类文件名（后缀另判）：命中即视为"讨论类文档"，允许**更新已存在的**同名文件
