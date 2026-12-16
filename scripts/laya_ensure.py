@@ -559,15 +559,15 @@ def main(argv=None):
     for name, helptext in (("check", "探活（只读），exit 0=就绪 / 3=不可用"),
                            ("status", "JSON 详情（含监听 PID 与前置条件）")):
         sp = sub.add_parser(name, help=helptext)
-        sp.add_argument("--base", default=None)
+        sp.add_argument("--base", default=None, help="指定要检查的 Laya 服务基础 URL")
 
     ep = sub.add_parser("ensure", help="探活→不在则拉起（分离进程，尽力而为）")
-    ep.add_argument("--base", default=None)
+    ep.add_argument("--base", default=None, help="指定要检查的 Laya 服务基础 URL")
     ep.add_argument("--timeout", type=float, default=180.0, help="等待就绪的上限秒数")
 
     wp = sub.add_parser("with", help="拉到就绪后执行被包装命令，透传其退出码")
-    wp.add_argument("--base", default=None)
-    wp.add_argument("--timeout", type=float, default=180.0)
+    wp.add_argument("--base", default=None, help="指定要检查的 Laya 服务基础 URL")
+    wp.add_argument("--timeout", type=float, default=180.0, help="等待服务就绪的最长秒数，默认 180")
 
     sub.add_parser("selftest", help="离线自证（含阴性对照）")
 
