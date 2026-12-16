@@ -962,7 +962,7 @@ def main(argv=None):
 
     ap = sub.add_parser("append", help="追加一条 A/B 样本")
     ap.add_argument("--file", required=True, help="样本文件（**不设默认**：默认路径会掩盖写错位置）")
-    ap.add_argument("--judge", required=True, choices=sorted(JUDGE_B_FIELD))
+    ap.add_argument("--judge", required=True, choices=sorted(JUDGE_B_FIELD), help="指定样本所属的判定器")
     ap.add_argument("--a", default=None, help="A 侧取值（脑内协议 / *_model 的产出）")
     ap.add_argument("--b", default=None, help="B 侧 JSON 文本")
     ap.add_argument("--b-file", default=None, help="B 侧 JSON 文件（优先于 --b）")
@@ -970,26 +970,26 @@ def main(argv=None):
     ap.add_argument("--keep-state", action="store_true", help="显式保留原文（隐私面，慎用）")
     ap.add_argument("--provenance", default=None,
                     help="标注来源；缺省 %s（**不进一致率分母**）" % DEFAULT_PROVENANCE)
-    ap.add_argument("--id", type=int, default=None)
+    ap.add_argument("--id", type=int, default=None, help="样本编号，缺省自动分配")
 
     sp = sub.add_parser("stats", help="进度汇总（不判阈值：出口阈值未定值）")
-    sp.add_argument("--file", required=True)
+    sp.add_argument("--file", required=True, help="存放对照样本的 JSON 文件路径")
 
     ep = sub.add_parser("export", help="导出可喂 agree 的 pairs 文件")
-    ep.add_argument("--file", required=True)
-    ep.add_argument("--out", required=True)
-    ep.add_argument("--judge", default=None, choices=sorted(JUDGE_B_FIELD))
-    ep.add_argument("--comparable-only", action="store_true")
+    ep.add_argument("--file", required=True, help="存放对照样本的 JSON 文件路径")
+    ep.add_argument("--out", required=True, help="导出的配对样本文件路径")
+    ep.add_argument("--judge", default=None, choices=sorted(JUDGE_B_FIELD), help="指定样本所属的判定器")
+    ep.add_argument("--comparable-only", action="store_true", help="只导出两侧结果可比较的样本")
 
     rv = sub.add_parser("review", help="人工抽查回填 provenance（分母的唯一合法升格路径）")
-    rv.add_argument("--file", required=True)
-    rv.add_argument("--id", type=int, default=None)
+    rv.add_argument("--file", required=True, help="存放对照样本的 JSON 文件路径")
+    rv.add_argument("--id", type=int, default=None, help="要人工复核的单条样本编号")
     rv.add_argument("--ids", default=None, help="逗号分隔，显式枚举（无「全部标合格」选项）")
-    rv.add_argument("--verdict", default="user_spot_checked", choices=sorted(ALL_PROVENANCE))
+    rv.add_argument("--verdict", default="user_spot_checked", choices=sorted(ALL_PROVENANCE), help="指定人工复核后的标注来源")
     rv.add_argument("--note", default=None, help="抽查依据（建议填写，落进 review_note）")
 
     ws = sub.add_parser("worksheet", help="生成人工抽查作业单（只读；把「该抽查什么」摊给人看）")
-    ws.add_argument("--file", required=True)
+    ws.add_argument("--file", required=True, help="存放对照样本的 JSON 文件路径")
     ws.add_argument("--out", default=None, help="写到文件；缺省打 stdout")
     # ⚠️ 刻意**不提供** --auto-approve / --all：一键全标 = 伪造人工抽查
 
@@ -1006,7 +1006,7 @@ def main(argv=None):
     rn.add_argument("--base", default=None, help="Laya 基址，缺省同 laya_client")
     rn.add_argument("--ensure", action="store_true", help="不可达时先拉起服务并等就绪（冷启动约 40s）")
     rn.add_argument("--timeout", type=float, default=180.0, help="--ensure 的等待就绪上限（秒）")
-    rn.add_argument("--id", type=int, default=None)
+    rn.add_argument("--id", type=int, default=None, help="样本编号，缺省自动分配")
     rn.add_argument("--keep-state", action="store_true",
                     help="⚠️ 把请求原文落盘（默认只存 sha1 指纹；非必要不要开）")
     rn.add_argument("--b-out", default=None, help="把 B 侧原始 JSON 另存一份（取证用）")
