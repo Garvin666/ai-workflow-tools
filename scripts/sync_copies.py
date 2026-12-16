@@ -334,7 +334,7 @@ def main() -> int:
     ap.add_argument("--config", help="JSON 配置：{\"extra_roots\": [...]}（缺省 ~/.workbuddy/cache/ai-workflow/copies.json）")
     ap.add_argument("--backup-dir", help="备份根（缺省 ~/.workbuddy/cache/ai-workflow/copies-backup）")
     ap.add_argument("--no-backup", action="store_true", help="覆盖前不备份（不推荐：副本本地改动将不可恢复）")
-    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--selftest", action="store_true", help="在临时目录验证副本识别、备份和同步")
     a = ap.parse_args()
 
     if a.selftest:
