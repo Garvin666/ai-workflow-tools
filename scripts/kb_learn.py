@@ -568,8 +568,12 @@ def kb_run(kb_root: Path, args: list, timeout: int = 120):
     if not py.exists():
         return None, None
     try:
+        env = os.environ.copy()
+        env["PYTHONUTF8"] = "1"
+        env["PYTHONIOENCODING"] = "utf-8"
         cp = subprocess.run([sys.executable, str(py)] + args, capture_output=True,
-                            text=True, encoding="utf-8", errors="replace", timeout=timeout)
+                            text=True, encoding="utf-8", errors="replace", timeout=timeout,
+                            env=env)
         return cp.returncode, (cp.stdout or "") + (cp.stderr or "")
     except (OSError, subprocess.SubprocessError) as e:
         return None, str(e)
