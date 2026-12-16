@@ -29,6 +29,11 @@ if str(_HERE) not in sys.path:
 from aiwf.application.commands import cmd_trace
 from aiwf.validation.loop import check_loop
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 LABEL = "meta.循环配置 合法"
 SIGNAL = "python -m pytest tests/test_x.py -q"
 
