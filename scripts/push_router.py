@@ -737,17 +737,17 @@ def main() -> int:
 
     pp = sub.add_parser("push", help="分流推送两仓（默认 dry-run，--apply 才写）")
     pp.add_argument("--root", help="本地 git 根（技能目录；默认自动探测）")
-    pp.add_argument("--base", required=True)
-    pp.add_argument("--head", required=True)
+    pp.add_argument("--base", required=True, help="变更范围的起始 Git 修订号")
+    pp.add_argument("--head", required=True, help="变更范围的结束 Git 修订号")
     pp.add_argument("--apply", action="store_true", help="真正推送（默认 dry-run）")
     pp.add_argument("--allow-delete", action="store_true", help="允许本体通道删除远端文件")
     pp.add_argument("--allow-dirty", action="store_true",
                     help="允许工作区有未提交改动时仍推送（默认阻塞：两条通道会推不同内容）")
     pp.add_argument("--expect-remote", help="要求本体远端 HEAD 等于该 sha，否则 FAIL")
-    pp.add_argument("--ontology-repo", default=ONTOLOGY_REPO)
-    pp.add_argument("--ontology-branch", default=ONTOLOGY_BRANCH)
-    pp.add_argument("--tools-repo", default=TOOLS_REPO)
-    pp.add_argument("--tools-branch", default=TOOLS_BRANCH)
+    pp.add_argument("--ontology-repo", default=ONTOLOGY_REPO, help="本体仓库，格式为 OWNER/NAME")
+    pp.add_argument("--ontology-branch", default=ONTOLOGY_BRANCH, help="本体仓库的目标分支")
+    pp.add_argument("--tools-repo", default=TOOLS_REPO, help="工具仓库，格式为 OWNER/NAME")
+    pp.add_argument("--tools-branch", default=TOOLS_BRANCH, help="工具仓库的目标分支")
     pp.add_argument("--message", help="提交信息（透传给两条通道）")
     pp.add_argument("--result-file", help="输出落盘路径")
 
