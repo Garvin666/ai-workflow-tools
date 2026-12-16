@@ -274,7 +274,7 @@ def main() -> int:
     ap.add_argument("--root", action="append", default=[], help="追加扫描根（可重复）")
     ap.add_argument("--config", help="JSON 配置：{\"extra_roots\": [...]}")
     ap.add_argument("--show", type=int, default=20, help="每类差异最多列出多少条（缺省 20）")
-    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--selftest", action="store_true", help="用临时样例校验副本差异识别与白名单一致性")
     a = ap.parse_args()
 
     if a.selftest:
