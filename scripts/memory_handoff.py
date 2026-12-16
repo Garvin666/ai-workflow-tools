@@ -958,14 +958,14 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("place", help="落位一篇交接/会话记忆")
-    p.add_argument("--kind", required=True, choices=sorted(KIND_DIR))
+    p.add_argument("--kind", required=True, choices=sorted(KIND_DIR), help="选择要写入的记忆类别")
     p.add_argument("--project", required=True, help="项目名=任务工作区名")
     p.add_argument("--task", required=True, help="任务短名（用作文件名主体）")
     p.add_argument("--src", required=True, help="内容 md 路径")
-    p.add_argument("--root", default=str(DEFAULT_ROOT))
+    p.add_argument("--root", default=str(DEFAULT_ROOT), help="记忆目录根路径，默认使用知识库的 40-记忆")
     p.add_argument("--date", default=None, help="YYYY-MM-DD（缺省今天）")
     p.add_argument("--time", default=None, help="HHMM（缺省当前）")
-    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--dry-run", action="store_true", help="预览操作，不写入文件")
     p.add_argument("--no-fm", dest="no_fm", action="store_true",
                    help="不写条目契约 frontmatter（默认写；仅在逐字节比对等场合关掉）")
     p.add_argument("--link", action="append", metavar="REL:ID",
@@ -978,25 +978,25 @@ def main() -> int:
         ("stats", cmd_stats, "输出统计 JSON"),
     ):
         sp = sub.add_parser(name, help=helptext)
-        sp.add_argument("--root", default=str(DEFAULT_ROOT))
-        sp.add_argument("--dry-run", action="store_true")
+        sp.add_argument("--root", default=str(DEFAULT_ROOT), help="记忆目录根路径，默认使用知识库的 40-记忆")
+        sp.add_argument("--dry-run", action="store_true", help="预览操作，不写入文件")
         sp.set_defaults(func=fn)
 
     pl = sub.add_parser("pull",
                         help="只读导出共享快照（内容指纹幂等；写面不碰 40-记忆）")
-    pl.add_argument("--root", default=str(DEFAULT_ROOT))
+    pl.add_argument("--root", default=str(DEFAULT_ROOT), help="记忆目录根路径，默认使用知识库的 40-记忆")
     pl.add_argument("--out", required=True, help="快照落点（必须落在 --root 之外）")
     pl.add_argument("--kinds", default=",".join(PULL_DEFAULT_KINDS),
                     help=f"逗号组合，取值限 {list(PULL_KINDS)}")
     pl.add_argument("--project", default=None, help="只导该项目的流水层")
     pl.add_argument("--recent", type=int, default=PULL_RECENT_DEFAULT,
                     help="流水层每项目取最近 N 篇（≤0 为不取）")
-    pl.add_argument("--max-bytes", type=int, default=PULL_MAX_BYTES_DEFAULT)
-    pl.add_argument("--dry-run", action="store_true")
+    pl.add_argument("--max-bytes", type=int, default=PULL_MAX_BYTES_DEFAULT, help="限制拉取的记忆正文预算，单位为字节")
+    pl.add_argument("--dry-run", action="store_true", help="预览操作，不写入文件")
     pl.set_defaults(func=cmd_pull)
 
     sb = sub.add_parser("backup", help="备份指定文件")
-    sb.add_argument("--file", required=True)
+    sb.add_argument("--file", required=True, help="需要备份的记忆文件路径")
     sb.set_defaults(func=cmd_backup)
 
     st = sub.add_parser("selftest", help="自测（含阴性对照）")
