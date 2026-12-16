@@ -55,6 +55,11 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import laya_client as lc  # noqa: E402  —— 就绪判据的唯一来源（纪律1）
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 # 服务根目录的**候选探测**（刻意不写死任何本机路径 —— 那也是出站扫描的禁忌）：
 #   ⚠️ 本机实测 `os.path.expanduser("~")` 解析到与真实部署位置**不一致**的目录（多 home 环境），
 #   而部署物实际在 `%USERPROFILE%\.workbuddy\laya` ⇒ 只认 expanduser 会让默认值**恒 fail-closed**
