@@ -65,6 +65,11 @@ if str(HERE) not in sys.path:
 # 同一物理量单一实现（v4.53.0 / P2-4）：softmax 与 thinking_model 同源，实现收口在 domain 层。
 from aiwf.domain.numeric import softmax as _softmax  # noqa: E402
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 TEMPLATES_PATH = HERE / "judges.json"
 KIND = "homework_judge"
 
