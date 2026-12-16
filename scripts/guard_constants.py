@@ -76,7 +76,7 @@ GROUPS = [
         "members": ["scripts/aiwf/contracts/specs.py", "scripts/push_router.py"],
         "why": "「什么算代码文件」在自检与分流推送的两侧必须是同一套判据。"
                "登记处取 aiwf/contracts/specs.py（**定义处**，v5.0.0 自 checks_core 下沉）而非 checks.py —— 后者自 v4.4.2 起"
-               "只以 `from checks_core import *` 转出，星号导入在 AST 里不产生 Assign 节点，"
+               "只转出常量（v5.0.1 改为显式导入），导入在 AST 里不产生 Assign 节点，"
                "本守卫按 AST 取数会恒报『找不到模块级常量』（2026-09-22 修复）",
     },
     {
