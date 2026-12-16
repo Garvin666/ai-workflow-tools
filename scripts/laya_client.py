@@ -31,6 +31,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 # 与 ai_call.py 同口径：指数退避 (0,2,4,8)。
 # ⚠️ 诚实边界：stdlib urllib 的 timeout 是**单个 socket 超时**，无法把"连接超时"与"读取超时"
 #    分离（requests 才支持 (connect, read) 元组）。故：
