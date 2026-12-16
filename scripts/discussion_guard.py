@@ -214,7 +214,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="discussion_guard.py",
         description="讨论模式写操作校验器（只判路径与形态，不判内容语义）")
-    ap.add_argument("--version", action="version", version=VERSION)
+    ap.add_argument("--version", action="version", version=VERSION, help="显示讨论模式检查器版本并退出")
     ap.add_argument("--selftest", action="store_true", help="跑自测（含「期望它红」用例）")
     sub = ap.add_subparsers(dest="cmd")
 
