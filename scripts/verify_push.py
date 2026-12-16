@@ -52,6 +52,7 @@ api.github.com 取、本地 tree 自己用 `git ls-tree -z` 解析、自研工�
 用法：
     python scripts/verify_push.py --rev HEAD --prev-remote 8f14ac61
     python scripts/verify_push.py --rev HEAD --prev-remote 8f14ac61 --expect-remote <sha>
+    python scripts/verify_push.py --rev HEAD --prev-remote 8f14ac61 --allow-delete  # 推送含授权删除（与 push_router/push_ontology 同参名）
     python scripts/verify_push.py --rev HEAD                      # 跳过判据 3（会显式标 SKIP）
 
 退出码：0 = 全部通过（SKIP 不影响）；1 = 存在 FAIL；2 = 基建错误（缺 pyyaml / 取不到远端）
@@ -395,6 +396,19 @@ def annotate_check(entry: dict, rev: str, path: str) -> None:
 
 
 # ---------------------------------------------------------------- 自测
+def blob_count_gate(base_count: int, remote_count: int, allow_delete: bool) -> bool:
+    """判据 3 的「远端 blob 数未减少」闸门（纯函数，供自测与主流程共用）。
+
+    默认（未声明 `--allow-delete`）：远端 blob 数不得少于推送前 base（减少 = 意外删除 → FAIL）。
+    显式声明 `--allow-delete`（与 push_router.py / push_ontology.py 同参名，2026-12-16 补齐）：
+    放行授权删除，避免推送含授权删除的提交时恒造 1 项 FAIL；声明后仍由判据 2 保证
+    「本地 rev ⊆ 远端且 blob sha 逐一相等」、判据 3 保证「远端独有项早于推送」。
+    注意：本闸门只做声明式放行，不校验删除清单是否等于本地 diff 的删除项（verify_push 没有
+    本地 base rev 输入；精确集合对账需另跑本地 git diff base..head）。
+    """
+    return bool(allow_delete) or remote_count >= base_count
+
+
 def _selftest() -> int:
     """`sha_match` 的阴性+阳性对照 —— 证明「前缀匹配」判据**非恒真**。
 
@@ -421,6 +435,11 @@ def _selftest() -> int:
     chk("空串 → 不命中", not sha_match(full, ""))
     chk("None → 不命中", not sha_match(full, None))
     chk("大小写不符 → 不命中（sha 为小写）", not sha_match(full.upper(), full))
+    print("[selftest] ③ 判据 3 的 --allow-delete 闸门（阴性+阳性）")
+    chk("未声明 + 数量减少 → 拒绝（默认仍 FAIL）", not blob_count_gate(595, 530, False))
+    chk("未声明 + 数量相等 → 放行", blob_count_gate(530, 530, False))
+    chk("未声明 + 数量增加 → 放行", blob_count_gate(530, 595, False))
+    chk("已声明 + 数量减少 → 放行（授权删除）", blob_count_gate(595, 530, True))
     print("[selftest] %s" % ("全部通过" if ok else "存在 FAIL"))
     return 0 if ok else 1
 
@@ -438,6 +457,10 @@ def main() -> int:
                          "混合仓有两条本地来源时，用本参数切到另一条（如工作区档案根）分别验收")
     ap.add_argument("--expect-version", default=None, help="期望版本号（默认从本地 rev 的 SKILL.md 自动推导）")
     ap.add_argument("--allow-dirty", action="store_true", help="放行工作区未提交改动（默认阻塞）")
+    ap.add_argument("--allow-delete", action="store_true",
+                    help="显式声明本次推送含授权删除：放行判据 3 的「远端 blob 数未减少」"
+                         "（须配合 --prev-remote；与 push_router.py/push_ontology.py 同参名；"
+                         "不声明时远端减少仍判 FAIL）")
     ap.add_argument("--selftest", action="store_true",
                     help="自测 sha_match 前缀匹配判据（阴性+阳性对照，不联网）")
     a = ap.parse_args()
@@ -538,8 +561,17 @@ def main() -> int:
                 "远端独有 %d 项，其中本次新出现 %d 项" % (len(extra), len(newly)))
             for p in newly[:5]:
                 sub("本次新出现：" + p)
-            rec("OK" if len(remote) >= len(base) else "FAIL", "远端 blob 数未减少（无意外删除）",
-                "%d → %d" % (len(base), len(remote)))
+            if a.allow_delete:
+                removed = sorted(p for p in base if p not in remote)
+                rec("OK" if blob_count_gate(len(base), len(remote), True) else "FAIL",
+                    "远端 blob 数减少已声明授权（--allow-delete）",
+                    "%d → %d，减少 %d 项" % (len(base), len(remote), len(removed)))
+                for p in removed[:5]:
+                    sub("已声明删除：" + p)
+            else:
+                rec("OK" if blob_count_gate(len(base), len(remote), False) else "FAIL",
+                    "远端 blob 数未减少（无意外删除）",
+                    "%d → %d" % (len(base), len(remote)))
 
     # ---------- 判据 4 / 6：自研工具仓版本一致 + 跨仓一致性（登记表驱动） ----------
     print("")
