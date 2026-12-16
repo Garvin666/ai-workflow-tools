@@ -95,6 +95,11 @@ from aiwf.contracts.specs import (  # noqa: E402
 # 同一物理量单一实现（v4.53.0 / P2-4）：softmax 与 homework_model 同源，实现收口在 domain 层。
 from aiwf.domain.numeric import softmax as _softmax  # noqa: E402
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 # ---------------------------------------------------------------------------
 # 模型参数（**先验，未拟合** —— 唯一实现地，手册与 judges.json 均不复制其数值）
 # ---------------------------------------------------------------------------
